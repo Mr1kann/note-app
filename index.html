@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="src/css/style.css" />
+    <title>Note - App</title>
+  </head>
+  <body>
+    <header>
+      <note-header></note-header>
+    </header>
+
+    <main>
+      <section class="note-form-container" id="noteFormContainer">
+        <form class="note-form" id="noteForm">
+          <input
+            type="text"
+            id="noteTitle"
+            aria-describedby="titleValidation"
+            class="note-input hidden"
+            pattern="^[a-zA-Z0-9 ]+$"
+            placeholder="Judul"
+            required
+          />
+          <p
+            id="titleValidation"
+            class="validation-message"
+            aria-live="polite"
+          ></p>
+
+          <textarea
+            id="noteBody"
+            class="note-input"
+            placeholder="Tulis catatan..."
+          ></textarea>
+        </form>
+      </section>
+
+      <section class="notes" id="notes"></section>
+    </main>
+
+    <footer>
+      <note-footer></note-footer>
+    </footer>
+
+    <script type="module" src="src/js/main.js"></script>
+  </body>
+</html>
