@@ -1,6 +1,7 @@
-import { loadNotes, saveNotes } from "./storage.js";
+import NotesApi from "./data/notes-api.js";
 import "./components/index.js";
 import { customValidationHandler } from "./custom-validation.js";
+import "../css/style.css";
 
 document.addEventListener("DOMContentLoaded", () => {
   const noteFormContainer = document.getElementById("noteFormContainer");
@@ -9,25 +10,38 @@ document.addEventListener("DOMContentLoaded", () => {
   const notesContainer = document.querySelector(".notes");
   const form = document.getElementById("noteForm");
 
-  let notes = loadNotes();
-  console.log(notes);
+  function renderNotes() {
+    const loadingEl = document.querySelector("loading-indicator");
 
-  // === Render Notes ===
-  function renderNotes(notes) {
+    loadingEl.hidden = false;
     notesContainer.innerHTML = "";
-    notes.forEach((note) => {
-      const card = document.createElement("note-card");
-      card.setAttribute("title", note.title);
-      card.setAttribute("body", note.body);
-      card.setAttribute("date", note.createdAt);
 
-      notesContainer.appendChild(card);
-    });
+    NotesApi.getNotes()
+      .then((notes) => {
+        loadingEl.hidden = true;
+
+        if (notes.length === 0) {
+          notesContainer.innerHTML = "<p>Tidak ada catatan.</p>";
+          return;
+        }
+
+        notes.forEach((note) => {
+          const card = document.createElement("note-card");
+          card.setAttribute("title", note.title);
+          card.setAttribute("body", note.body);
+          card.setAttribute("date", note.createdAt);
+          card.dataset.id = note.id;
+          notesContainer.appendChild(card);
+        });
+      })
+      .catch(() => {
+        loadingEl.hidden = true;
+        notesContainer.innerHTML = "<p>Gagal memuat data.</p>";
+      });
   }
 
   renderNotes(notes);
 
-  // === Validasi Judul ===
   noteTitleInput.addEventListener("change", customValidationHandler);
   noteTitleInput.addEventListener("blur", (event) => {
     const { validity, validationMessage } = event.target;
@@ -43,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // === Helper untuk reset pesan error ===
   function resetValidation(input) {
     input.setCustomValidity("");
     const validationId = input.getAttribute("aria-describedby");
@@ -53,7 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // === Form Action Buttons ===
   function createFormActions() {
     const formActionsDiv = document.createElement("div");
     formActionsDiv.className = "form-actions";
@@ -61,7 +73,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return formActionsDiv;
   }
 
-  // === Expand / Collapse Form ===
   function extendForm() {
     if (!noteFormContainer.classList.contains("extended")) {
       noteFormContainer.classList.add("extended");
@@ -80,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const actions = form.querySelector(".form-actions");
     if (actions) actions.remove();
 
-    resetValidation(noteTitleInput); // reset error saat form ditutup
+    resetValidation(noteTitleInput);
   }
 
   noteBodyInput.addEventListener("focus", extendForm);
@@ -99,31 +110,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // === Submit Form ===
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-
     const title = noteTitleInput.value.trim();
     const body = noteBodyInput.value.trim();
 
-    if (title || body) {
-      const newNote = {
-        id: `note-${Date.now()}`,
-        title,
-        body,
-        createdAt: new Date().toISOString(),
-        archived: false,
-      };
-
-      notes.push(newNote);
-      saveNotes(notes);
-      renderNotes(notes);
-      noteBodyInput.value = "";
-      noteTitleInput.value = "";
-      collapseForm();
-      // alert(`Catatan Disimpan Dengan \nJudul: ${title}`);
-    } else {
+    if (!title && !body) {
       alert("Silakan isi judul atau catatan.");
+      return;
     }
+
+    NotesApi.addNote({ title, body })
+      .then(() => {
+         alert("Catatan berhasil disimpan!");
+        noteTitleInput.value = "";
+        noteBodyInput.value = "";
+        renderNotes();
+      })
+      .catch(() => alert("Gagal menyimpan catatan."));
   });
 });

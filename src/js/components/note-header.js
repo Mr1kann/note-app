@@ -1,3 +1,5 @@
+import notesIcon from "../../img/notes.png"
+
 class NoteHeader extends HTMLElement {
   _shadowRoot = null;
   _style = null;
@@ -84,7 +86,7 @@ class NoteHeader extends HTMLElement {
     this._shadowRoot.innerHTML += `      
       <div class="container">
         <div class="logo">
-          <img src="src/img/notes.png" alt="Notes Icon" />
+          <img src="${notesIcon}" alt="Notes Icon" />
           <p>Note</p>
         </div>
         <div class="datetime" id="datetime"></div>
